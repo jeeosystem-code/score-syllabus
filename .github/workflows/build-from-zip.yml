@@ -8,11 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Find and unzip the project
+      - name: Find and unzip the newest project zip
         run: |
           set -e
           mkdir -p _proj
-          for z in *.zip; do
+          for z in $(ls -t *.zip); do
             if unzip -l "$z" | grep -q "com/score1/syllabus/ScoreWidget.kt"; then
               echo "Using $z"; unzip -oq "$z" -d _proj; break
             fi
@@ -32,3 +32,4 @@ jobs:
         with:
           name: Score1-Syllabus-APK
           path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
+          
