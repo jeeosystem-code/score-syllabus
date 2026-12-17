@@ -26,7 +26,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: "8.9"}
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log
+        working-directory: ${{ env.PROJ }}
+      - name: Show compile errors
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "=========== COMPILE ERRORS (send a screenshot of this) ==========="
+          grep -E "^e: " build.log | sed 's#file://.*/com/score1/syllabus/##' | head -40 || true
+          exit 1
         working-directory: ${{ env.PROJ }}
       - uses: actions/upload-artifact@v4
         with:
